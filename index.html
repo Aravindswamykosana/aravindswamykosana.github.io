@@ -744,10 +744,50 @@
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
   // Form submit
-  function handleSubmit() {
+  async function handleSubmit() {
     const btn = document.querySelector('.form-submit');
-    btn.textContent = '✓ Message Sent!';
-    btn.style.background = '#22c55e';
+    const name = document.querySelectorAll('input')[0].value.trim();
+    const email = document.querySelectorAll('input')[1].value.trim();
+    const message = document.querySelector('textarea').value.trim();
+
+    if (!name || !email || !message) {
+      btn.textContent = '⚠️ Please fill all fields';
+      btn.style.background = '#f59e0b';
+      setTimeout(() => { btn.textContent = 'Send Message →'; btn.style.background = ''; }, 2000);
+      return;
+    }
+
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          access_key: '33799768-fe4e-4fa6-a010-7a6123c69ef8',
+          name,
+          email,
+          message,
+          subject: 'New message from Portfolio - ' + name
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        btn.textContent = '✓ Message Sent!';
+        btn.style.background = '#22c55e';
+        document.querySelectorAll('input').forEach(i => i.value = '');
+        document.querySelector('textarea').value = '';
+      } else {
+        btn.textContent = '❌ Failed. Try again.';
+        btn.style.background = '#ef4444';
+      }
+    } catch(e) {
+      btn.textContent = '❌ Error. Try again.';
+      btn.style.background = '#ef4444';
+    }
+
+    btn.disabled = false;
     setTimeout(() => { btn.textContent = 'Send Message →'; btn.style.background = ''; }, 3000);
   }
 </script>
